@@ -1,4 +1,20 @@
 #include "raylib.h"
+#include <stdint.h>
+
+typedef uint8_t u8;
+
+enum Block {
+    BLOCK_AIR = 0,
+    BLOCK_DIRT = 1,
+    BLOCK_STONE = 2
+};
+typedef struct {
+    u8 blocks[4096];
+} Chunk;
+
+int get_block_index(int x , int y, int z) {
+    return (x + (z * 16) + (y * 256));
+}
 
 int main(void) {
     // Init the Window
