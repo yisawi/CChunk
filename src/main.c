@@ -16,12 +16,64 @@ int get_block_index(int x , int y, int z) {
     return (x + (z * 16) + (y * 256));
 }
 
+void init_chunk(Chunk* chunk) {
+    for(int y = 0; y < 16; y++) {
+        for(int z = 0; z < 16; z++) {
+            for(int x = 0; x < 16; x++) {
+                int index = get_block_index(x, y, z);
+                if (y < 4) {
+                    chunk->blocks[index] = BLOCK_STONE;
+                }
+                else if (y == 4)
+                {
+                    chunk->blocks[index] = BLOCK_DIRT;
+                }
+                else {
+                    chunk->blocks[index] = BLOCK_AIR;
+                }
+                
+            }
+        }
+    }
+}
+
+void render_chunk(Chunk* chunk) {
+    for (int y = 0; y < 16; y++) {
+        for (int z = 0; z < 16; z++) {
+            for (int x = 0; x < 16; x++) {
+               int index = get_block_index(x, y, z);
+               u8 block = chunk->blocks[index];
+                
+               if (block == BLOCK_AIR) {
+                continue;
+               }
+               if (block == BLOCK_STONE) {
+                    DrawCube((Vector3){ x, y, z }, 1.0f, 1.0f, 1.0f, GRAY);
+                    DrawCubeWires((Vector3){x, y, z}, 1.0f, 1.0f, 1.0f, BLACK);
+               }
+               else if (block == BLOCK_DIRT)
+               {
+                    DrawCube((Vector3){ x, y, z }, 1.0f, 1.0f, 1.0f, BROWN);
+                    DrawCubeWires((Vector3){x, y, z}, 1.0f, 1.0f, 1.0f, GREEN);
+               }
+            }
+            
+        }
+        
+    }
+    
+}
+
 int main(void) {
     // Init the Window
     const int screenWidth = 800;
     const int screenHeight = 450; 
+    
+    Chunk worldChunk;
+    init_chunk(&worldChunk);
 
     InitWindow(screenWidth, screenHeight, "CChunks - Voxel Engine");
+    ToggleFullscreen();
 
     Camera3D camera = {
         .position = {0.0, 10.0, 10.0},
@@ -48,7 +100,8 @@ int main(void) {
 
             BeginMode3D(camera);
 
-                DrawCube((Vector3){0.0f, 0.0f, 0.0f}, 2.0f, 2.0f, 2.0f, RED);
+                render_chunk(&worldChunk);
+                
 
             EndMode3D();
 
